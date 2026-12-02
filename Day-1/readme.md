@@ -1,188 +1,167 @@
-# LeakGuard AI – Day 1: Introduction to LLMs
 
-**Project:** LeakGuard AI – Autonomous Business Revenue Leakage Detection & Prevention System  
-**Day:** 1 – Understanding Large Language Models (LLMs)  
-**Platform:** Google Colab  
-**Language:** Python  
-**API Provider:** Groq  
-**Model:** `openai/gpt-oss-20b`
+# ☀️ SolarSentry AI
+### AI-Powered Solar Performance Monitoring & Investigation Assistant
 
-## 1. Project Overview
+<p align="center">
+  <strong>Smarter Solar Monitoring. Faster Problem Detection. Better Energy Performance.</strong>
+</p>
 
-LeakGuard AI is an AI-powered system designed to help supermarkets and retail businesses identify possible revenue leakages.
+---
 
-It focuses on detecting unusual business activities such as:
+## 📌 Project Overview
 
-- Stock discrepancies.
-- Unusual discounts.
-- Duplicate refunds.
-- Unmatched payments.
-- Potential financial losses.
+**SolarSentry AI** is an AI-powered solar performance monitoring assistant designed to help solar businesses understand and investigate solar energy generation problems.
 
-The system analyzes business records, identifies unusual patterns, provides supporting information, and recommends actions for human review.
+It uses a Large Language Model (LLM) through the Groq API to analyze solar performance scenarios, calculate energy shortfalls, identify possible causes, and recommend maintenance actions.
 
-## 2. Day 1 Objective
+This project is developed as part of my **Agentic AI learning journey**.
 
-The main objective of Day 1 was to understand how Large Language Models (LLMs) work and experiment with different prompting techniques using the Groq API.
+## 🎯 Day 1 – How LLMs Work and Your First API Call
 
-We performed five experiments to understand AI responses, creativity, hallucinations, conversation memory, and token usage.
+The main objective of Day 1 is to understand how Large Language Models work and make the first API call using Python.
 
-## 3. Technologies Used
+### What I Implemented
 
-- **Python** – Programming language.
-- **Google Colab** – Cloud-based Python environment.
-- **Groq API** – Connects the application to an LLM.
-- **OpenAI Python Library** – Sends requests to the Groq API.
-- **GPT-OSS-20B** – Language model used for the experiments.
+- Installed and configured the OpenAI Python library.
+- Connected to the Groq API using an API key stored in Google Colab Secrets.
+- Initialized the LLM client.
+- Configured the `openai/gpt-oss-20b` model.
+- Created a system prompt to define the SolarSentry AI assistant's role.
+- Sent a solar performance-related question to the model.
+- Received and displayed the AI-generated response.
 
-## 4. Google Colab Setup
+## 🛠️ Technologies Used
 
-First, we installed the required library:
+| Technology | Purpose |
+|---|---|
+| Python | Programming language |
+| Google Colab | Cloud-based coding environment |
+| OpenAI Python SDK | API communication |
+| Groq API | Access to the language model |
+| GPT-OSS 20B | AI response generation |
+
+## ⚙️ Project Setup
+
+### Step 1: Install the required library
 
 ```python
 !pip install -q openai
 ```
 
-Then, we connected to the Groq API using the API key stored in Google Colab Secrets.
+### Step 2: Import libraries
 
 ```python
 from google.colab import userdata
 from openai import OpenAI
-
-client = OpenAI(
-    api_key=userdata.get("GROQ_API_KEY"),
-    base_url="https://api.groq.com/openai/v1"
-)
-
-MODEL = "openai/gpt-oss-20b"
-
-print("LeakGuard AI connected successfully!")
 ```
 
-**Security:** The API key is stored in Colab Secrets instead of being written directly in the notebook or uploaded to GitHub.
-
-## 5. Experiments Performed
-
-### Experiment 1: Temperature
-
-**Objective:** Understand how temperature changes AI responses.
-
-We asked the AI to generate a tagline for GreenMart at two different temperature values:
-
-- Temperature 0.2 – More focused and consistent responses.
-- Temperature 1.2 – More varied and creative responses.
-
-We generated three responses at each temperature and compared the results.
-
-**Learning:** Temperature controls the randomness of generated responses.
-
-### Experiment 2: Hallucination
-
-**Objective:** Understand how AI can generate information that is not provided.
-
-We asked:
-
-`Do you deliver to Kakinada?`
-
-We tested the question without providing business facts and then with the GreenMart business information.
-
-**Learning:** AI may produce unsupported answers when information is missing. A good system should clearly say when information is unavailable instead of inventing an answer.
-
-### Experiment 3: No Memory
-
-**Objective:** Understand how conversation history affects AI memory.
-
-We tested two separate requests:
-
-1. My name is Ravi.
-2. What is my name?
-
-Then, we sent both messages together in the same conversation history.
-
-**Learning:** A separate API request does not automatically remember the previous request. Conversation history must be provided when we want the model to use earlier messages.
-
-### Experiment 4: Token Usage
-
-**Objective:** Compare token usage between English and Telugu questions.
-
-We asked the same question in both languages and checked:
+### Step 3: Configure the Groq API client
 
 ```python
-response.usage.prompt_tokens
+client = OpenAI(
+    api_key=userdata.get("GROQ_API_KEY"),
+    base_url="https://api.groq.com/openai/v1",
+)
 ```
 
-We compared the prompt token counts.
+### Step 4: Send the first SolarSentry AI request
 
-**Learning:** Different languages and text structures can use different numbers of tokens.
+```python
+response = client.chat.completions.create(
+    model="openai/gpt-oss-20b",
+    messages=[
+        {
+            "role": "system",
+            "content": "You are SolarSentry AI, an intelligent solar performance monitoring assistant. You help solar businesses monitor energy generation, detect performance problems, investigate possible causes such as dust, shading and inverter faults, and recommend maintenance actions. Never invent readings or confirm faults without evidence."
+        },
+        {
+            "role": "user",
+            "content": "Our solar installation was expected to generate 25 kWh per day, but actual generation is only 16 kWh. Analyze the solar performance, calculate the energy shortfall and suggest possible reasons."
+        },
+    ],
+)
 
-### Experiment 5: Applying AI to Our Business
+print(response.choices[0].message.content)
+```
 
-**Objective:** Customize the system prompt for our selected business domain.
+## 🔍 Example Use Case
 
-We created a GreenMart supermarket demonstration prompt with business facts and rules.
+**Scenario:** A solar installation is expected to generate 25 kWh per day, but its actual generation is only 16 kWh.
 
-Example business questions:
+**SolarSentry AI investigates:**
 
-1. What is the price of 2 litres of milk?
-2. Can I return an unopened product after 5 days with a receipt?
-3. Do you provide delivery to Kakinada?
+- Expected energy generation: 25 kWh
+- Actual energy generation: 16 kWh
+- Energy shortfall: 9 kWh
+- Performance shortfall: 36%
 
-**Learning:** A system prompt helps guide AI responses using business-specific information and rules.
+The AI can suggest possible factors such as:
+- Dust accumulation on solar panels.
+- Shading from nearby objects.
+- Inverter or electrical issues.
+- Weather-related reduction in sunlight.
 
-*Note: GreenMart is fictional demonstration data used for the initial experiments.*
+*These are possible explanations, not confirmed faults. Actual diagnosis requires supporting installation data.*
 
-## 6. Key Learnings
+## 🔐 API Key Configuration
 
-Through these experiments, I learned:
+To run this project in Google Colab:
 
-- How to connect Python with the Groq API.
-- How to send prompts to an LLM.
-- How temperature affects AI responses.
-- What AI hallucination means.
-- Why conversation history is important.
-- How to check prompt and completion token usage.
-- How system prompts can customize AI behavior for a business.
-- Why AI should not invent missing business information.
+1. Open your Google Colab notebook.
+2. Click the **Secrets** (key icon) in the left sidebar.
+3. Add a new secret named `GROQ_API_KEY`.
+4. Paste your Groq API key as its value.
+5. Enable notebook access for the secret.
 
-## 7. Project Safety Rules
+**Security Note:** Never upload your API key directly into GitHub or share it publicly.
 
-LeakGuard AI should follow these important rules:
+## 📈 Future Enhancements
 
-- Never accuse an employee or customer based only on an unusual transaction.
-- Treat detected discrepancies as alerts, not proof of fraud.
-- Use business records as supporting evidence.
-- Calculate potential financial losses using actual numerical records.
-- Require human approval before sensitive actions.
+SolarSentry AI will gradually evolve into an autonomous solar monitoring and investigation system.
 
-## 8. Project Structure
+Planned features:
+
+- [ ] Solar generation data collection.
+- [ ] Expected vs. actual energy comparison.
+- [ ] Automatic performance anomaly detection.
+- [ ] Weather and maintenance data analysis.
+- [ ] Evidence-based fault investigation.
+- [ ] Energy loss and revenue impact estimation.
+- [ ] Maintenance recommendations.
+- [ ] Human approval before sensitive actions.
+- [ ] Automated solar performance reports.
+
+## 📂 Project Structure
 
 ```text
-LeakGuard-AI/
+SolarSentry-AI/
 │
-├── LeakGuard_AI_Day1.ipynb
-└── README.md
+├── Day-1/
+│   └── SolarSentry_Day1.ipynb
+│
+├── README.md
+│
+└── requirements.txt
 ```
 
-## 9. Future Improvements
+## 💡 Project Vision
 
-In the upcoming stages, LeakGuard AI will be developed to:
+The vision of SolarSentry AI is to help solar businesses identify performance problems early, reduce energy losses, improve maintenance decisions, and maximize solar installation efficiency.
 
-- Analyze supermarket sales and stock records.
-- Identify unusual discounts and refund patterns.
-- Detect duplicate or unmatched payments.
-- Calculate potential revenue leakage.
-- Generate investigation reports.
-- Recommend corrective actions with human approval.
-
-## 10. Conclusion
-
-Day 1 helped me understand the basic working of Large Language Models and how to connect them with Python using the Groq API.
-
-I also learned about temperature, hallucinations, conversation memory, token usage, and business-specific prompting.
-
-These concepts will be useful for developing **LeakGuard AI**, an autonomous system for detecting and preventing revenue leakage in retail businesses.
+**From solar data to intelligent decisions!** ☀️
 
 ---
 
-**Project:** LeakGuard AI  
-**Learning Stage:** Day 1 – LLM Fundamentals and Prompt Experiments
+## 👨‍💻 Developer
+
+**David Sudheer Kumar**
+
+B.Tech – Computer Science and Engineering (AI & ML)
+
+Interested in Artificial Intelligence, Machine Learning, Python, and Agentic AI.
+
+---
+
+<p align="center">
+  ⭐ <strong>SolarSentry AI – Making Solar Energy Smarter with AI!</strong> ⭐
+</p>
