@@ -1,248 +1,235 @@
-# LeakGuard AI – Day 5: Memory and RAG
+# ☀️ SolarSentry AI – Day 5: Memory and RAG
 
-## 1. Project Overview
+## An Agent That Remembers and Looks Things Up
 
-**LeakGuard AI** is an AI-powered business assistant designed for supermarkets and retail stores. It helps identify and investigate possible revenue leakage.
+### 📌 Project Overview
 
-The system focuses on:
+**SolarSentry AI** is an Agentic AI-powered solar performance monitoring and investigation assistant. It helps solar businesses monitor energy generation, identify performance issues, investigate possible causes, and recommend corrective actions.
 
-- Stock discrepancies
-- Duplicate refunds
-- Unmatched payments
-- Unusual discounts
-- Suspicious transactions
-- Missing supporting records
-- Financial exposure estimation
+In Day 5, we enhanced SolarSentry AI with **conversation memory and Retrieval-Augmented Generation (RAG)**. The agent can remember previous conversations, retrieve relevant solar knowledge, use tools to analyze installation data, and maintain investigation records during the current session.
 
-It uses AI, business knowledge retrieval, and conversation memory to provide evidence-based assistance.
+---
 
-## 2. Day 5 Objectives
+## 🎯 Day 5 Objectives
 
-The main objectives of Day 5 are:
+- Understand the three types of memory used in AI agents.
+- Implement conversation memory using LangGraph checkpointers.
+- Understand why all knowledge should not be placed inside the prompt.
+- Learn how embeddings represent text as numerical vectors.
+- Create a vector database using ChromaDB.
+- Split large documents into smaller chunks.
+- Implement Retrieval-Augmented Generation (RAG).
+- Combine tools, memory, knowledge, and the LLM into one SolarSentry AI agent.
 
-1. Store 15–20 business knowledge records in ChromaDB.
-2. Create a knowledge search tool using `@tool`.
-3. Integrate the search tool into the Day 4 agent.
-4. Add conversation memory using a checkpointer.
-5. Test multiple conversations using different `thread_id` values.
-6. Test questions that are not covered by the knowledge base.
-7. Evaluate the agent using test questions and calculate the pass rate.
+---
 
-## 3. Technologies Used
+## 📚 Topics Covered
+
+### 1. Three Types of Memory
+
+We explored three types of memory:
+
+- **Conversation Memory:** Remembers previous messages in a conversation.
+- **Customer / Installation Memory:** Stores information about solar installations and customers.
+- **Knowledge Memory:** Stores useful solar maintenance and troubleshooting information.
+
+### 2. Conversation Memory – Checkpointer and Thread ID
+
+Implemented conversation memory using LangGraph's `InMemorySaver`.
+
+Each conversation uses a unique thread ID to maintain its own conversation history.
+
+Example:
+- `SUN-001` – Conversation for installation SUN-001.
+- `SUN-002` – Separate conversation for installation SUN-002.
+
+### 3. Why Not Put Everything in the Prompt?
+
+We learned that adding too much information to a system prompt can make it unnecessarily large.
+
+Instead, RAG allows the agent to retrieve only the relevant information needed to answer a question.
+
+### 4. Embeddings – Text Meaning into Numbers
+
+Learned how embeddings convert text into numerical vectors.
+
+These vectors help the system identify information with similar meanings, even when the exact words are different.
+
+### 5. Vector Database – ChromaDB
+
+Implemented a ChromaDB collection named:
+
+`solarsentry_knowledge`
+
+Added sample solar knowledge covering:
+
+- Solar panel performance.
+- Dust accumulation.
+- Panel shading.
+- Inverter problems.
+- Weather conditions.
+- Historical generation comparisons.
+- Maintenance information.
+- Safety precautions.
+- Revenue-loss estimation.
+- Missing information and fault verification.
+
+### 6. Chunking – Splitting Documents
+
+Implemented a Python function to split larger documents into smaller text chunks.
+
+The function uses:
+- Chunk size: 300 characters.
+- Overlap: 50 characters.
+
+This helps prepare longer solar maintenance documents for retrieval.
+
+### 7. RAG – Retrieve, Then Answer
+
+Created a solar knowledge retrieval tool using ChromaDB.
+
+The agent can search for relevant solar information before generating an answer.
+
+Example questions:
+- What can cause low solar generation?
+- How can dust affect solar panel performance?
+- What information is required to investigate an inverter issue?
+
+### 8. Single-Agent Sign-Off
+
+Combined the main components into one SolarSentry AI agent:
+
+- LLM (Groq)
+- System instructions
+- Solar performance tools
+- Conversation memory
+- ChromaDB knowledge retrieval
+- Investigation logging
+
+The agent can retrieve installation data, calculate energy performance, search solar knowledge, and save investigation records during the session.
+
+---
+
+## 🛠️ Technologies Used
 
 | Technology | Purpose |
 |---|---|
 | Python | Main programming language |
 | Google Colab | Development environment |
-| ChromaDB | Vector database |
-| Sentence Transformers | Text embeddings |
+| Groq API | LLM inference |
+| `openai/gpt-oss-20b` | Language model |
 | LangChain | Agent and tool integration |
-| LangGraph | Conversation memory and checkpointing |
-| Groq | LLM provider |
-| Pandas | Test result analysis |
+| LangGraph | Conversation memory and agent workflow |
+| ChromaDB | Vector database |
+| Embeddings | Semantic search |
+| Pydantic | Structured data validation |
 
-## 4. Implementation
+---
 
-### Step 1: Install Dependencies
+## ⚙️ Sample Solar Installation
 
-```python
-!pip install -q chromadb sentence-transformers langchain langchain-groq langgraph
-```
+The project uses demonstration data for testing.
 
-### Step 2: Configure Groq API
-
-The Groq API key is entered securely using `getpass`.
-
-```python
-import os
-import getpass
-
-if not os.environ.get("GROQ_API_KEY"):
-    os.environ["GROQ_API_KEY"] = getpass.getpass(
-        "Enter your Groq API Key: "
-    )
-```
-
-### Step 3: Create Business Knowledge
-
-Created 18 individual business knowledge records for LeakGuard AI.
-
-Knowledge topics include:
-
-- Stock discrepancy
-- Expected stock calculation
-- Physical stock verification
-- Sales records
-- Purchase records
-- Stock movements
-- Duplicate refunds
-- Refund verification
-- Unmatched payments
-- Payment reconciliation
-- Unusual discounts
-- Discount authorization
-- Suspicious transactions
-- Supporting evidence
-- Financial exposure
-- Investigation reports
-- Corrective actions
-- Human approval
-
-Each record contains an ID, topic, and content.
-
-### Step 4: Store Knowledge in ChromaDB
-
-Created a ChromaDB collection:
-
-`leakguard_business_knowledge`
-
-Used the `all-MiniLM-L6-v2` embedding model to convert business knowledge into numerical embeddings.
-
-Each business fact is stored as a separate document.
-
-### Step 5: Create Knowledge Search Tool
-
-Created a LangChain tool:
-
-`search_leakguard_knowledge`
-
-The tool searches the ChromaDB collection and retrieves relevant business information based on the user's question.
-
-If relevant information is unavailable, the tool returns a message indicating that the knowledge base does not contain a verified answer.
-
-### Step 6: Add Conversation Memory
-
-Used LangGraph's `InMemorySaver` as a checkpointer.
-
-Each conversation has a unique `thread_id`.
-
-Example:
-
-- `customer_001`
-- `customer_002`
-- `customer_003`
-
-Using different thread IDs keeps conversations separate. Reusing the same thread ID allows the agent to continue the previous conversation.
-
-### Step 7: Integrate with Day 4 Agent
-
-Integrated the Day 5 knowledge search tool with the existing Day 4 business tools.
-
-Tools used:
-
-- `calculate_stock_loss`
-- `calculate_refund_exposure`
-- `log_incident`
-- `search_leakguard_knowledge`
-
-The agent uses the system instructions, business tools, knowledge retrieval, and conversation memory together.
-
-### Step 8: Test Unknown Questions
-
-Tested a question outside the stored business knowledge:
-
-**Example:**
-
-"What is the exact legal penalty for a supermarket employee who steals stock in Andhra Pradesh?"
-
-Expected behaviour:
-
-- The agent should not invent a legal penalty.
-- It should explain that verified information is unavailable.
-- It should recommend checking an authoritative source or consulting a qualified person.
-
-### Step 9: Run Evaluation Tests
-
-Created 10 test questions covering:
-
-1. Stock discrepancies
-2. Duplicate refunds
-3. Unmatched payments
-4. Unusual discounts
-5. Supporting evidence
-6. Financial exposure
-7. Refund approval
-8. Refund verification
-9. Purchase and stock movement records
-10. Incomplete evidence
-
-Each test includes expected keywords using `must_include`.
-
-The notebook checks the responses and calculates an initial pass rate.
-
-## 5. Testing Results
-
-Update this table after running the notebook.
-
-| Test Information | Result |
+| Field | Sample Value |
 |---|---|
-| Knowledge records | 18 |
-| ChromaDB collection | Created |
-| Search tool | Created |
-| Conversation memory | Implemented |
-| Different thread IDs | Tested |
-| Evaluation questions | 10 |
-| Tests passed | Update after execution |
-| Pass rate | Update after execution |
+| Installation ID | SUN-001 |
+| Location | Rajahmundry |
+| Date | 2026-12-02 |
+| Expected Generation | 25 kWh |
+| Actual Generation | 16 kWh |
+| Energy Shortfall | 9 kWh |
+| Performance | 64% |
+| Inverter Status | Normal |
+| Weather Information | Not provided |
+| Maintenance Information | Not provided |
 
-Generated test report:
+**Note:** The possible causes of low generation are treated as hypotheses until supporting evidence is available.
 
-`leakguard_day5_tests.csv`
+---
 
-**Note:** Keyword matching is only an initial evaluation. Responses must also be manually checked for correctness, relevance, and unsupported claims.
+## 🧠 Agent Capabilities
 
-## 6. Expected Agent Behaviour
+After completing Day 5, SolarSentry AI can:
 
-- Retrieve relevant business knowledge.
-- Remember previous messages within the same conversation.
-- Keep different conversations separate.
-- Avoid inventing business facts or evidence.
-- Clearly identify missing information.
-- Distinguish estimated financial exposure from confirmed loss.
-- Avoid accusing employees of fraud without verified evidence.
-- Require human approval before sensitive actions.
+1. Remember previous messages within the same conversation thread.
+2. Keep separate conversation histories using different thread IDs.
+3. Retrieve relevant solar knowledge from ChromaDB.
+4. Fetch sample solar installation information.
+5. Calculate energy shortfall and performance percentage.
+6. Generate investigation responses using retrieved knowledge.
+7. Save investigation records in a Python list during the current session.
 
-## 7. Limitations
+---
 
-- `InMemorySaver` stores conversation memory only while the runtime is running.
-- The current ChromaDB client uses in-memory storage.
-- Restarting Google Colab may clear the stored data.
-- The similarity threshold needs further testing.
-- Keyword-based evaluation does not fully measure answer quality.
+## ▶️ How to Run the Project
 
-## 8. Future Improvements
+### Step 1: Open Google Colab
 
-1. Implement persistent ChromaDB storage.
-2. Add persistent conversation memory.
-3. Connect real supermarket business records.
-4. Improve retrieval accuracy.
-5. Add stronger evaluation methods.
-6. Generate detailed investigation reports.
-7. Implement role-based access control.
-8. Add human approval workflows.
+Create a new notebook.
 
-## 9. Project Folder Structure
+### Step 2: Configure Groq API Key
+
+1. Open Google Colab Secrets using the key icon.
+2. Add a secret named `GROQ_API_KEY`.
+3. Paste your Groq API key.
+4. Enable notebook access.
+
+### Step 3: Install Required Libraries
+
+```python
+!pip install -q -U langchain langchain-groq langgraph chromadb
+```
+
+### Step 4: Run the Notebook
+
+Execute all Day 5 notebook cells in order, starting from installation and imports.
+
+### Step 5: Test SolarSentry AI
+
+Try these questions:
 
 ```text
-LeakGuard_AI/
-│
-├── Day1_Problem_Selection/
-├── Day2_Prompt_Engineering/
-├── Day3_Classification/
-├── Day4_Tools_and_Records/
-│
-└── Day5_Memory_and_RAG/
-    ├── LeakGuard_AI_Day5_Memory_RAG.ipynb
-    ├── leakguard_day5_tests.csv
-    └── README.md
+Get the solar data for SUN-001.
+
+Calculate the energy shortfall for SUN-001.
+
+Why might this solar installation generate less energy?
+
+What information is missing to investigate this issue?
+
+Search your solar knowledge for possible causes of low generation.
+
+Save an investigation report for SUN-001.
 ```
 
-## 10. Conclusion
+---
 
-In Day 5, LeakGuard AI was enhanced with Retrieval-Augmented Generation (RAG) and conversation memory.
+## ⚠️ Current Project Limitations
 
-ChromaDB stores business knowledge, the search tool retrieves relevant facts, and LangGraph's checkpointer maintains conversation history using unique thread IDs.
+This is a working learning prototype using demonstration data.
 
-This implementation helps LeakGuard AI provide more relevant, consistent, and evidence-based responses while reducing unsupported answers.
+- Solar readings are sample data, not live IoT readings.
+- ChromaDB is running with an in-memory collection.
+- Conversation memory uses `InMemorySaver`.
+- Investigation records are stored in a Python list.
+- Data stored in memory may be lost when the Colab runtime restarts.
+- Live inverter, weather, customer, and maintenance integrations are not connected.
+- No automatic maintenance dispatch or customer communication is performed.
 
-**Day 5 Outcome:** Implemented a prototype AI agent with business knowledge retrieval, conversation memory, and an initial testing workflow.
+---
+
+## 🚀 Day 5 Outcome
+
+Successfully enhanced SolarSentry AI with conversation memory, vector-based knowledge retrieval, and RAG.
+
+The project now combines an LLM, tools, memory, and a solar knowledge base to support more context-aware solar performance investigations.
+
+**Next Step:** Continue developing SolarSentry AI by improving its knowledge base, adding persistent storage, and strengthening its investigation workflow.
+
+---
+
+### 👨‍💻 Project
+
+**SolarSentry AI – Agentic AI for Solar Performance Monitoring and Investigation**
+
+*Built with Python, LangChain, LangGraph, Groq, and ChromaDB.*
