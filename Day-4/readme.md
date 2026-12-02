@@ -1,274 +1,149 @@
-# LeakGuard AI – Day 4: Agent Tools, Structured Output & Google Sheets
+# ☀️ SolarSentry AI – Google Sheets Integration
 
-## Project Overview
+## 📌 Project Overview
 
-**LeakGuard AI** is an AI-powered business revenue leakage detection and prevention system designed for supermarkets and retail businesses.
+SolarSentry AI is an AI-powered solar performance monitoring and investigation assistant. It helps solar businesses monitor energy generation, identify performance issues, calculate energy shortfalls, and maintain investigation reports.
 
-It helps identify possible business losses such as:
+In this stage, I integrated **Google Sheets with Python using Google Colab and gspread** to store and manage solar investigation records.
 
-- Stock discrepancies
-- Duplicate refunds
-- Unmatched payments
-- Unusual discounts
+## 🎯 Objectives
 
-The system uses AI tools to investigate incidents, calculate possible financial exposure, organize incident information, and recommend corrective actions.
+- Connect Google Colab to a Google account.
+- Authenticate and access Google Sheets.
+- Automatically create a Google Spreadsheet.
+- Create a worksheet for solar investigations.
+- Add structured column headings.
+- Save solar performance investigation records.
+- Retrieve and verify saved records.
 
-Sensitive actions require human review before approval.
-
-## Day 4 Objectives
-
-The main goal of Day 4 is to understand how AI agents use tools to perform practical tasks.
-
-In this exercise, I worked on:
-
-1. Creating custom Python tools using LangChain's `@tool` decorator.
-2. Calculating stock loss and duplicate refund exposure.
-3. Extracting structured incident information using Pydantic.
-4. Connecting Google Sheets to store incident records.
-5. Creating an AI agent that can use multiple tools.
-6. Understanding tool descriptions, errors, and agent execution traces.
-
-## Technologies Used
+## 🛠️ Technologies Used
 
 - Python
 - Google Colab
-- LangChain
-- LangChain Groq
-- Groq LLM
-- Pydantic
-- Pandas
 - Google Sheets
 - gspread
+- Google Authentication
 
-## Project Workflow
+## ⚙️ Implementation Steps
 
-```text
-Business Incident
-       |
-       v
-AI Incident Extraction
-       |
-       v
-Structured Output
-(Pydantic Model)
-       |
-       v
-Incident Classification
-       |
-       v
-Select Required Tool
-       |
-       +----------------------+
-       |                      |
-       v                      v
-Stock Loss Calculator   Refund Calculator
-       |                      |
-       +----------+-----------+
-                  |
-                  v
-        Calculate Exposure
-                  |
-                  v
-       Log Incident in Sheets
-                  |
-                  v
-          Human Review
-                  |
-                  v
-       Recommended Action
+### 1. Install Required Packages
+
+Installed the required Python libraries:
+
+```python
+!pip install -q -U gspread google-auth
 ```
 
-## Tasks Completed
+### 2. Google Account Authentication
 
-### 1. Custom Python Tools
+Authenticated Google Colab using Google authentication and connected to Google Sheets through `gspread`.
 
-Created two custom tools using the `@tool` decorator.
+### 3. Create Google Spreadsheet
 
-**Stock Loss Calculator**
+Created a new spreadsheet named:
 
-Function:
+**SolarSentry AI - Investigation Reports**
 
-`calculate_stock_loss(item, expected_stock, actual_stock)`
+Created a worksheet named:
 
-Purpose:
-- Compare expected stock with actual stock.
-- Calculate missing quantity.
-- Estimate stock loss using the item's unit price.
+**Solar Investigations**
 
-Formula:
+### 4. Add Column Headings
 
-```text
-Missing Quantity = Expected Stock - Actual Stock
+The worksheet contains the following columns:
 
-Stock Loss = Missing Quantity × Unit Price
-```
+| Column | Description |
+|---|---|
+| Installation ID | Unique solar installation identifier |
+| Date | Investigation date |
+| Location | Installation location |
+| Expected Generation | Expected daily energy in kWh |
+| Actual Generation | Actual daily energy in kWh |
+| Energy Shortfall | Difference between expected and actual generation |
+| Performance | Solar generation performance percentage |
+| Possible Causes | Potential reasons for low generation |
+| Missing Information | Data required for further investigation |
+| Recommended Actions | Suggested corrective actions |
 
-**Duplicate Refund Calculator**
+### 5. Save Investigation Records
 
-Function:
+Added a sample solar investigation record to Google Sheets.
 
-`calculate_refund_exposure(refund_amount, duplicate_count)`
+**Sample installation details:**
 
-Purpose:
-- Calculate possible financial exposure from duplicate refunds.
+- Installation ID: SUN-001
+- Location: Rajahmundry
+- Expected Generation: 25 kWh
+- Actual Generation: 16 kWh
+- Energy Shortfall: 9 kWh
+- Performance: 64%
 
-Formula:
+### 6. Verify Saved Records
 
-```text
-Refund Exposure = Refund Amount × Duplicate Count
-```
+Retrieved the stored records using `get_all_records()` to verify that the data was successfully saved.
 
-Here, duplicate count represents the number of extra duplicate refunds.
+## 📊 Sample Output
 
-### 2. Structured Output with Pydantic
+| Metric | Value |
+|---|---:|
+| Expected Generation | 25 kWh |
+| Actual Generation | 16 kWh |
+| Energy Shortfall | 9 kWh |
+| Performance | 64% |
 
-Created an `IncidentRecord` Pydantic model to organize business incident information.
-
-It includes:
-
-- Reported by
-- Issue type
-- Item name
-- Expected stock
-- Actual stock
-- Refund amount
-- Duplicate count
-- Date
-- Reference ID
-- Evidence note
-
-This helps convert unstructured customer or employee messages into organized data.
-
-### 3. Google Sheets Integration
-
-Connected Google Sheets using `gspread` and Google Colab authentication.
-
-Created a spreadsheet named:
-
-`LeakGuard AI Incident Records`
-
-Incident details are stored as rows with fixed column names.
-
-The system also maintains a review status:
-
-`Needs human review`
-
-### 4. Incident Logging Tool
-
-Created a custom tool:
-
-`log_incident()`
-
-Purpose:
-
-- Receive incident details.
-- Validate the information.
-- Store the incident in Google Sheets.
-- Mark the incident for human review.
-
-### 5. Tool Description Experiment
-
-Tested how tool names and descriptions affect an AI agent.
-
-Experiment:
-
-- Changed a descriptive tool name to `tool1`.
-- Changed its description to `does stuff`.
-- Tested the tool.
-- Restored the meaningful name and description.
-
-**Learning:** Clear tool names and descriptions help an AI agent understand when and how to use a tool.
-
-### 6. AI Agent with Multiple Tools
-
-Created an AI agent using LangChain's `create_agent`.
-
-The agent can use:
-
-- Stock loss calculator
-- Refund exposure calculator
-- Incident logging tool
-
-The system instructions tell the agent not to invent missing information, make unsupported fraud accusations, or perform sensitive actions without human review.
-
-### 7. Agent Execution Trace
-
-Inspected the agent's messages and tool calls using `pretty_print()`.
-
-This helped understand:
-
-- What the user asked.
-- How the AI responded.
-- Which tool was selected.
-- What information was passed to the tool.
-- What result the tool returned.
-
-## Example
-
-**Input:**
+## 🔄 Workflow
 
 ```text
-Our supermarket expected 100 rice packets,
-but only 92 packets are available.
-The unit price is ₹60.
+Google Colab
+     |
+     v
+Google Authentication
+     |
+     v
+Connect using gspread
+     |
+     v
+Create Google Spreadsheet
+     |
+     v
+Create Solar Investigations Worksheet
+     |
+     v
+Add Column Headings
+     |
+     v
+Save Investigation Records
+     |
+     v
+Verify Stored Data
 ```
 
-**Calculation:**
+## 🚀 Project Benefits
 
-```text
-Expected Stock = 100
-Actual Stock = 92
-Missing Quantity = 8
-Unit Price = ₹60
+- Centralized storage of solar investigation reports.
+- Organized solar installation records.
+- Easy access to historical investigation data.
+- Simple record management through Google Sheets.
+- Foundation for future automated reporting.
 
-Stock Loss = 8 × 60
-           = ₹480
-```
+## 🔮 Future Improvements
 
-**Result:** Estimated stock loss is ₹480.
+- Connect Google Sheets directly with the SolarSentry AI agent.
+- Automatically save AI-generated investigation reports.
+- Store multiple solar installation records.
+- Add performance analytics and visualizations.
+- Integrate real inverter, weather, and maintenance data sources.
 
-*Note: ₹60 is a demonstration unit price. Actual calculations should use the business's real catalogue prices.*
+## ⚠️ Note
 
-## Important Safety Rules
+The current implementation uses sample solar installation data for demonstration. It does not yet connect to live solar monitoring systems.
 
-- Do not invent missing incident details.
-- Do not automatically accuse employees or customers of fraud.
-- Use evidence before recommending corrective actions.
-- Keep sensitive actions under human approval.
-- Mark newly logged incidents as `Needs human review`.
+## 👨‍💻 Project
 
-## Learning Outcomes
+**SolarSentry AI – AI-Powered Solar Performance Monitoring and Investigation Assistant**
 
-After completing Day 4, I learned:
-
-- How AI agents use Python tools.
-- How to create custom tools using LangChain.
-- How to use Pydantic for structured data.
-- How to connect Google Sheets with Python.
-- How to store incident records automatically.
-- How an AI agent selects and executes tools.
-- Why meaningful tool descriptions are important.
-- How to inspect agent execution traces.
-
-## Future Improvements
-
-- Connect real supermarket inventory data.
-- Add payment and refund verification.
-- Build a dashboard for incident monitoring.
-- Add more financial leakage detection tools.
-- Generate downloadable incident reports.
-- Add role-based human approval.
-
-## Conclusion
-
-Day 4 helped me understand how AI agents can use external tools to perform real business tasks.
-
-I built the basic LeakGuard AI workflow with custom calculation tools, structured incident extraction, Google Sheets integration, and an AI agent.
-
-The project focuses on detecting possible revenue leakage, calculating financial exposure, and keeping humans involved in important decisions.
+Developed using Python, LangChain, Groq, Google Colab, and Google Sheets.
 
 ---
 
-**Project:** LeakGuard AI  
-**Domain:** Supermarket / Retail  
-**Focus:** Agentic AI, Tool Calling, Structured Output, and Business Revenue Leakage Detection
+*Building smarter solar monitoring through Agentic AI.* ☀️
