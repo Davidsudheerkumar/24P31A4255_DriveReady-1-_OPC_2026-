@@ -1,157 +1,201 @@
-# LeakGuard AI – Day 2
+# ☀️ SolarSentry AI
+### AI-Powered Solar Performance Monitoring & Investigation Assistant
 
-## AI Prompt Engineering and Business Logic
+## 📌 Project Overview
 
-### Project Overview
+**SolarSentry AI** is an AI-powered solar performance monitoring assistant designed to help solar businesses monitor energy generation, identify performance problems, investigate possible causes, and recommend suitable maintenance actions.
 
-**LeakGuard AI** is an AI-powered business revenue leakage detection and prevention system designed for supermarkets and retail businesses.
+The system compares expected and actual solar energy generation, calculates energy shortfalls, and helps understand possible reasons for reduced performance, such as dust accumulation, shading, or inverter issues.
 
-The main goal is to identify possible financial losses by analysing stock discrepancies, duplicate refunds, unusual discounts, and unmatched payments.
+The main goal is to help solar businesses identify performance problems and understand their potential impact on energy generation and revenue.
 
-In Day 2, I practised prompt engineering, few-shot classification, JSON extraction, conversation memory, and Python business logic using the Groq API.
+## 🎯 Project Objectives
 
-## Technologies Used
+- Monitor solar energy generation.
+- Compare expected and actual energy output.
+- Calculate energy generation shortfalls.
+- Identify and classify solar-related issues.
+- Extract important solar information in JSON format.
+- Maintain conversation history using Python.
+- Recommend possible maintenance actions.
+- Provide an AI-based assistant for solar businesses.
 
-- Python
-- Google Colab
-- Groq API
-- LLM (Llama 3.3 70B Versatile)
-- JSON
-- Python Functions and Decorators
+## 🛠️ Technologies Used
 
-## Day 2 Tasks Completed
+| Technology | Purpose |
+|---|---|
+| Python | Main programming language |
+| Google Colab | Development environment |
+| Groq API | Access to the language model |
+| OpenAI Python SDK | Send requests to the Groq API |
+| GPT-OSS-20B | AI language model |
+| JSON | Structured data handling |
+| Python Dictionaries | Store solar installation information |
 
-### 1. Prompt Engineering
+## 📚 Work Completed
 
-Created a custom system prompt for LeakGuard AI.
+### Day 1 – How LLMs Work and Your First API Call
 
-The prompt contains:
+**Topics Covered:**
+- Understanding Large Language Models (LLMs).
+- Installing the OpenAI Python package.
+- Connecting to the Groq API.
+- Configuring the GPT-OSS-20B model.
+- Creating system and user messages.
+- Sending prompts to the AI model.
+- Receiving and displaying AI responses.
 
-- **ROLE:** Defines the role of LeakGuard AI.
-- **FACTS:** Contains supermarket product catalogue information.
-- **RULES:** Defines safety rules and prevents unsupported decisions.
-- **FORMAT:** Controls how the AI responds.
+**Project Implementation:**
 
-I tested the prompt by removing the RULES section and comparing the response with the complete prompt.
-
-**Example question:**
-
-"Can you approve this refund immediately without checking the transaction?"
-
-This helped me understand how system instructions affect AI responses.
-
-### 2. Few-Shot Classification
-
-Created a simple classification system using three examples.
-
-The system identifies different types of retail business issues:
-
-- Stock Discrepancy
-- Duplicate Refund
-- Unusual Discount
-- Unmatched Payment
-- General Question
-
-Tested the classifier with five new messages to check whether it could identify the correct issue category.
-
-### 3. JSON Extraction
-
-Practised extracting structured information from customer messages.
-
-The JSON fields used in LeakGuard AI are:
-
-- `name`
-- `item`
-- `qty`
-- `date`
-- `issue_type`
-- `amount`
-- `reference_id`
-
-Used Python's `json.loads()` with `try-except` to convert and validate the JSON response and handle errors.
-
-### 4. Conversation Memory
-
-Implemented short-term conversation memory using:
-
-```python
-MAX_TURNS = 2
-```
-
-Tested whether the AI could remember information shared earlier in the conversation.
-
-For example:
-- First, I shared my name.
-- Then, I explained a missing stock issue.
-- Finally, I asked the AI to recall my name.
-
-This helped me understand how conversation history can be passed to an AI model.
-
-### 5. Business Logic and Python Functions
-
-Created a supermarket product catalogue using a Python dictionary.
+Created the first SolarSentry AI assistant that analyzes a solar energy generation problem.
 
 Example:
 
-```python
-PRODUCT_CATALOGUE = {
-    "rice": {"unit_price": 60, "stock": 100},
-    "sugar": {"unit_price": 45, "stock": 80},
-    "oil": {"unit_price": 150, "stock": 50},
-    "milk": {"unit_price": 30, "stock": 120},
-    "biscuits": {"unit_price": 20, "stock": 200}
-}
+- Expected generation: 25 kWh/day
+- Actual generation: 16 kWh/day
+- Energy shortfall: 9 kWh/day
+
+The AI assistant explains the performance difference and suggests possible reasons for reduced generation.
+
+### Day 2 – Prompts, Memory and the Python Agents Need
+
+**Topics Covered:**
+
+1. **Messages and Roles**
+   - System messages
+   - User messages
+   - Assistant messages
+
+2. **System Prompt**
+   - Role
+   - Facts
+   - Rules
+   - Format
+
+3. **Few-Shot Examples**
+   - Learning from example inputs and outputs.
+   - Classifying solar-related messages into categories.
+
+4. **Asking for JSON**
+   - Extracting solar installation information.
+   - Generating structured JSON responses.
+   - Using Python's `json` module.
+
+5. **Memory by Hand**
+   - Maintaining conversation history.
+   - Storing previous user and assistant messages.
+   - Managing recent conversation turns.
+
+6. **Python Dictionaries and JSON**
+   - Storing solar installation data.
+   - Accessing and processing structured information.
+
+7. **Functions, Type Hints and Docstrings**
+   - Calculating energy loss.
+   - Calculating solar performance.
+   - Writing reusable Python functions.
+
+8. **Decorators**
+   - Understanding Python decorators.
+   - Logging function execution.
+
+9. **Exception Handling**
+   - Using `try` and `except`.
+   - Handling API errors and connection problems.
+
+10. **Combined Build**
+    - Combining prompts, memory, Python functions, and exception handling into a SolarSentry AI chatbot.
+
+## ⚙️ Project Workflow
+
+```text
+User Input
+    |
+    v
+SolarSentry AI Assistant
+    |
+    v
+Understand the Solar Problem
+    |
+    v
+Process Information Using Python
+    |
+    v
+Analyze Expected vs Actual Generation
+    |
+    v
+Calculate Energy Shortfall
+    |
+    v
+Generate AI Response
+    |
+    v
+Provide Possible Causes and Recommendations
 ```
 
-Created a Python function:
+## 🚀 How to Run the Project
+
+This project is developed using Google Colab.
+
+**Step 1: Open Google Colab**
+
+Visit: https://colab.research.google.com/
+
+**Step 2: Install the required package**
 
 ```python
-def calculate_stock_loss(item: str, expected_stock: int, actual_stock: int) -> float:
-    """Calculate the estimated financial loss caused by missing stock."""
-    missing_stock = max(0, expected_stock - actual_stock)
-    unit_price = PRODUCT_CATALOGUE[item]["unit_price"]
-    return missing_stock * unit_price
+!pip install -q openai
 ```
 
-**Example:**
+**Step 3: Configure the API Key**
 
-- Product: Rice
-- Expected stock: 100 packets
-- Actual stock: 90 packets
-- Missing stock: 10 packets
-- Price per packet: ₹60
-- Estimated loss: ₹600
+1. Open Google Colab.
+2. Select the Secrets option (key icon).
+3. Add a secret named `GROQ_API_KEY`.
+4. Enter your Groq API key.
+5. Enable notebook access.
 
-Also practised using a Python decorator to log function execution.
+**Step 4: Run the Notebook**
 
-## Project Workflow
+Run the Day 1 and Day 2 code cells in their respective order.
 
-1. Set up the Groq API in Google Colab.
-2. Created the supermarket product catalogue.
-3. Designed the LeakGuard AI system prompt.
-4. Tested prompt instructions with and without rules.
-5. Implemented few-shot classification.
-6. Extracted structured JSON data.
-7. Tested short-term conversation memory.
-8. Created Python functions for financial calculations.
-9. Added logging using a decorator.
-10. Tested the interactive AI chatbot.
+## 📁 Project Structure
 
-## Important Learning
+```text
+SolarSentry-AI/
+│
+├── Day-1/
+│   └── SolarSentry_Day1.ipynb
+│
+├── Day-2/
+│   └── SolarSentry_Day2.ipynb
+│
+└── README.md
+```
 
-- Understood how system prompts control AI behaviour.
-- Learned how few-shot examples guide classification.
-- Practised converting AI responses into structured JSON.
-- Understood how conversation memory works.
-- Learned to separate AI-generated responses from reliable Python calculations.
-- Understood why sensitive financial actions should require human approval.
+## 🔮 Future Enhancements
 
-**Note:** In this Day 2 implementation, Python calculation functions are separate from the LLM conversation. The AI does not automatically execute these functions. Financial calculations should be performed using Python, and sensitive actions must be verified by a human.
+- Solar panel performance monitoring using real installation data.
+- Integration of weather and inverter information.
+- Automated detection of abnormal energy generation.
+- Investigation of possible causes of performance problems.
+- Estimation of energy and revenue losses.
+- Knowledge retrieval using ChromaDB.
+- Agentic AI workflows using LangGraph.
+- Automated maintenance recommendations with human approval.
 
-## Conclusion
+## 📌 Current Project Status
 
-Day 2 helped me understand the basic building blocks of an AI-powered business application. I successfully practised prompt engineering, classification, JSON extraction, memory management, and Python business logic for my LeakGuard AI project.
+- [x] Day 1 – First LLM API connection.
+- [x] Day 2 – Prompts, memory and Python fundamentals.
+## 👨‍💻 Author
 
-**Project:** LeakGuard AI  
-**Focus:** Autonomous Business Revenue Leakage Detection and Prevention  
-**Domain:** Supermarket and Retail Business
+**David Sudheer Kumar**
+
+B.Tech – Computer Science and Engineering (AI & ML)
+
+Aditya College of Engineering and Technology
+
+---
+
+*SolarSentry AI – Making Solar Performance Smarter with AI.*
