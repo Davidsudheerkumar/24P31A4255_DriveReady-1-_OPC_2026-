@@ -1,0 +1,8 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+*.log
+credentials.json
+service-account*.json
+data/incident_reports.csv
